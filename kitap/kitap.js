@@ -80,7 +80,8 @@ window.Kitap = (() => {
         else { add(); const [w, h] = fit(await ratioOf(x.id), TW, 170); g.img(await pic(c, x.id, w), left() + (TW - w) / 2, 18, w, h); if (n.from) g.text(n.from, left(), 194, 9.5, F.i, GR, "c", TW) } g = null
       } y += 9
     };
-    const cap = p => [p.text, [p.date && T.fmt(p.date) + ", " + T.age(S.child.birth, p.date), p.by && "Ekleyen: " + p.by].filter(Boolean).join(". ")];
+    const p4 = p => (p.place || "").split(",")[0]; // dörtlü sayfada yer dar
+    const cap = p => [p.text, [p.place, p.date && T.fmt(p.date) + ", " + T.age(S.child.birth, p.date), p.by && "Ekleyen: " + p.by].filter(Boolean).join(". ")];
     // 1. sayfa: iç kapak, 2: boş, 3: önsöz, 4: boş/devam, içindekiler
     add(false); g.lines(wrap(F.b, opt.title, 34, 160), 25, 88, 34, 14, F.b, cm(th.act), "c", 160); if (opt.to) g.lines(wrap(F.i, opt.to + " için", 15, 150), 30, 128, 15, 8, F.i, K, "c", 150); add(false);
     if (opt.msg) { g = null; h2("Önsöz"); para(opt.msg, 14, 8, F.r); if (opt.sign) { y += 5; need(8); g.text(opt.sign, left(), y + 4, 13, F.i) } if (pages.length % 2) add(false) }
@@ -95,13 +96,27 @@ window.Kitap = (() => {
       opener("Fotoğraflar", dated.length ? T.fmt(dated[0].date) + " ile " + T.fmt(dated.at(-1).date) + " arası" : ""); let i = 0;
       while (i < ph.length) {
         o.step(`Fotoğraflar yerleştiriliyor: ${i + 1} / ${ph.length}`); await nap(); const p = ph[i], q = ph[i + 1], solo = x => x.fav || (x.text || "").length > 90; let four = ph.slice(i, i + 4);
-        if (four.length === 4 && four.every(x => !solo(x) && !x.text)) { add(); const x0 = left(); for (const [j, x] of four.entries()) { const [w, h] = fit(await ratioOf(x.id), 85, 78), cx = x0 + (j % 2) * 91, cy = 14 + (j > 1 ? 90 : 0); g.img(await pic(c, x.id, w), cx + (85 - w) / 2, cy + (78 - h) / 2, w, h); g.text([T.fmt(x.date), x.by].filter(Boolean).join(", "), cx, cy + 83, 8.5, F.i, GR, "c", 85) } i += 4 }
+        if (four.length === 4 && four.every(x => !solo(x) && !x.text)) { add(); const x0 = left(); for (const [j, x] of four.entries()) { const [w, h] = fit(await ratioOf(x.id), 85, 78), cx = x0 + (j % 2) * 91, cy = 14 + (j > 1 ? 90 : 0); g.img(await pic(c, x.id, w), cx + (85 - w) / 2, cy + (78 - h) / 2, w, h); g.text([p4(x), T.fmt(x.date), x.by].filter(Boolean).join(", "), cx, cy + 83, 8.5, F.i, GR, "c", 85) } i += 4 }
         else if (!solo(p) && q && !solo(q)) { add(); const r1 = await ratioOf(p.id), r2 = await ratioOf(q.id), x0 = left(); if (r1 < 1 && r2 < 1) { for (const [j, x] of [p, q].entries()) { const [w, h] = fit(await ratioOf(x.id), 85, 140), cx = x0 + j * 91; g.img(await pic(c, x.id, w), cx + (85 - w) / 2, 24 + (140 - h) / 2, w, h); const e = x.text ? g.lines(wrap(F.r, x.text, 10.5, 85), cx, 171, 10.5, 5, F.r, K, "c", 85) : 171; g.text(cap(x)[1], cx, e, 8.5, F.i, GR, "c", 85) } } else if (r1 < 1.25 && r2 < 1.25) for (const [j, x] of [p, q].entries()) { const [w, h] = fit(await ratioOf(x.id), 106, 86), cy = 12 + j * 91, sx = j ? x0 : x0 + w + 8, sw = TW - w - 8; g.img(await pic(c, x.id, w), j ? x0 + TW - w : x0, cy, w, h); const a = wrap(F.r, x.text, 13, sw), al = j ? "r" : "l", ax = j ? sx + sw : sx, ty = cy + h - 4 - a.length * 6.6; if (x.text) g.lines(a, ax, ty, 13, 6.6, F.r, K, al); g.lines(wrap(F.i, cap(x)[1], 9, sw), ax, cy + h - 3, 9, 4.5, F.i, GR, al) } else for (const [j, x] of [p, q].entries()) { const [w, h] = fit(await ratioOf(x.id), TW, 72), cy = 12 + j * 91; g.img(await pic(c, x.id, w), x0 + (TW - w) / 2, cy, w, h); const e = x.text ? g.lines(wrap(F.r, x.text, 10.5, TW), x0, cy + 77.5, 10.5, 5, F.r, K, "c", TW) : cy + 77.5; g.text(cap(x)[1], x0, e, 8.5, F.i, GR, "c", TW) } i += 2 }
         else { const r = await ratioOf(p.id), full = r >= 1.25; add(); let w, h, e; if (full) { w = W + 2 * B; h = w / r; g.img(await pic(c, p.id, w), -B, -B, w, h); e = h - B + 9 } else { [w, h] = fit(r, TW, 148); g.img(await pic(c, p.id, w), left() + (TW - w) / 2, 16, w, h); e = 16 + h + 9 } if (p.text) { const a = wrap(F.r, p.text, 12, TW); e = g.lines(a.slice(0, 5), left(), e, 12, 6, F.r, K, "c", TW) } g.text(cap(p)[1], left(), e, 9, F.i, GR, "c", TW); i++ }
       } g = null
     }
     if (has("not") && N("not").length) { opener("Günlük", "Sıradan günlerden kalanlar"); for (const n of N("not")) await note(n) }
     if (has("mektup") && N("mektup").length) { opener("Mektuplar", "Büyüdüğünde okuman için"); for (const n of N("mektup")) { g = null; await note(n, n.title) } }
+    const gz = S.photos.filter(p => p.lat != null && (!p.by || opt.who.has(p.by)));
+    if (has("gezi") && gz.length && o.H) {
+      const w = await o.H.world().catch(() => null); if (!w) o.warn("Harita sayfası hazırlanamadı."); else {
+        const MH = 118, first = p => p.l.map(x => x.date).filter(Boolean).sort()[0] || "9", pts = o.H.group(w, gz).sort((a, b) => first(a).localeCompare(first(b))); opener("Gezdiğin yerler", pts.length > 1 ? pts.length + " farklı yerde birlikteydik" : "");
+        add(); const X0 = -B, WW = W + 2 * B, HH = MH + B; let [cx, cy, s] = o.H.frame(w, pts, WW / HH, 1100); cx = Math.max(s / 2, Math.min(w.w - s / 2, cx)); const k = WW / s, vh = HH / k; cy = vh >= w.h ? w.h / 2 : Math.max(vh / 2, Math.min(w.h - vh / 2, cy)); const ox = X0 + WW / 2 - cx * k, oy = -B + HH / 2 - cy * k;
+        g.rect(X0, -B, WW, HH, cm([.14, .03, 0, 0])); g.p.pushOperators(L.pushGraphicsState(), L.rectangle(g.X(X0), g.Y(MH), WW * MM, HH * MM), L.clip(), L.endPath());
+        for (const q of w.c) if (q.b[2] > cx - s / 2 && q.b[0] < cx + s / 2 && q.b[3] > cy - vh / 2 && q.b[1] < cy + vh / 2) g.p.drawSvgPath(q.d, { x: g.X(ox), y: g.Y(oy), scale: k * MM, color: cm([0, .02, .08, .02]), borderColor: cm([.1, .06, .02, .22]), borderWidth: .35 / (k * MM) });
+        g.p.pushOperators(L.popGraphicsState());
+        const dot = (i, x, y2, d, z) => { const t = String(i + 1); g.p.drawCircle({ x: g.X(x), y: g.Y(y2), size: d * MM, color: cm(RED), borderColor: WH, borderWidth: 1 }); g.text(t, x - 5, y2 + 1.1, t.length > 2 ? 6.5 : z, F.b, WH, "c", 10) };
+        pts.forEach((p, i) => dot(i, ox + p.x * k, oy + p.y * k, 3.1, 9));
+        y = MH + 12; g.flow = true; const month = d => new Date(d + "T12:00").toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+        pts.forEach((p, i) => { need(8.5); const d = p.l.map(x => x.date).filter(Boolean).sort(), m = [...new Set([d[0], d.at(-1)].filter(Boolean).map(month))].join(" - "), mw = wid(F.i, m, 10); dot(i, left() + 3, y + 2.6, 2.8, 8.5); g.text(wrap(F.r, p.name, 12, TW - mw - 14)[0], left() + 9, y + 4, 12, F.r); g.text(m, left() + TW, y + 4, 10, F.i, GR, "r"); y += 8.5 }); g = null
+      }
+    }
     if (has("buyume") && S.growth.length) { opener("Nasıl büyüdün", ""); need(20); const l = [...S.growth].sort(by), col = [0, 58, 100, 140]; const row = (a, f, k) => { need(13); a.forEach((s, i) => g.text(s, left() + col[i], y + 5, 12.5, f, k)); y += 9; g.line(left(), y, left() + TW, y, .4, L.cmyk(0, 0, 0, .25)); y += 3 }; row(["Tarih", "Kilo", "Boy", "Yaş"], F.b, cm(th.act)); for (const r of l) row([T.fmt(r.date), r.kg ? r.kg.toLocaleString("tr-TR") + " kg" : "", r.cm ? r.cm.toLocaleString("tr-TR") + " cm" : "", T.age(S.child.birth, r.date)], F.r, K) }
     // Kapanış, sonra 4'ün katına ve en az 24'e tamamlanır: boş kalan sayfalar elle yazmak için
     const names = [...new Set([...N("oyku"), ...N("mektup")].filter(n => has(n.type)).map(n => n.from).filter(Boolean))];

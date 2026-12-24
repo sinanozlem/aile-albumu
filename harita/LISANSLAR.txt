@@ -1,0 +1,9 @@
+yerler.txt
+Yer adları ve koordinatlar GeoNames verisinden (https://www.geonames.org) alınmış, küçültülmüş ve bazı adlar Türkçeleştirilmiştir.
+Lisans: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Eksik ilçeler elle eklenmiştir. Ara paketler: all-the-cities 3.1.0 (MIT), cities.json 1.1.67
+
+dunya.json
+Ülke sınırları Natural Earth 1:50m verisidir (https://www.naturalearthdata.com), kamu malıdır. Miller izdüşümüne çevrilmiştir.
+Ara paket: world-atlas 2.0.2 (ISC)
+Sınırlar yalnızca gösterim içindir.
