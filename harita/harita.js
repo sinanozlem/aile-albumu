@@ -2,8 +2,9 @@
 // Fotoğraf yerleri: dosyadan tarih ve konum okuma, yer adı bulma, dünya haritası.
 // Hiçbir konum dışarıya sorulmaz: yer adları ve harita bu klasördeki dosyalardan gelir.
 window.Harita = (() => {
+  const LC = document.documentElement.lang, ROOT = LC === "tr" ? "" : "../";
   const ver = new URL(document.currentScript?.src || location.href).search; // sayfayla aynı sürüm
-  const get = (n, t) => fetch("harita/" + n + ver).then(r => { if (!r.ok) throw new Error("harita"); return r[t]() });
+  const get = (n, t) => fetch(ROOT + "harita/" + n + ver).then(r => { if (!r.ok) throw new Error("harita"); return r[t]() });
   const once = f => { let p; return () => p ??= f().catch(e => { p = null; throw e }) };
 
   // ---- Dosyadan okuma. Dönüş: {date, lat, lon}, bulunmayan alan yoktur.
@@ -38,11 +39,22 @@ window.Harita = (() => {
   const read = async f => { try { return await (f.type.startsWith("video/") ? video(f) : image(f)) } catch { return {} } };
 
   // ---- Yer adları. Etiket büyükten küçüğe: "İzmir, Seferihisar, Gödence", "Amerika Birleşik Devletleri, New York, Queens"
-  let names; const country = c => (names ??= new Intl.DisplayNames(["tr"], { type: "region" })).of(c) || c;
+  let names; const country = c => (names ??= new Intl.DisplayNames([LC], { type: "region" })).of(c) || c;
   const MORE = { "ı": "i", "ß": "ss", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "æ": "ae", "œ": "oe", "ə": "e", "ǝ": "e", "ħ": "h", "ʻ": "", "ʼ": "", "’": "", "'": "" };
   const fold = s => s.toLocaleLowerCase("tr").replace(/[ıßøłđðþæœəǝħʻʼ’']/g, c => MORE[c]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const join = a => a.filter((x, i) => x && x !== a[i - 1]).join(", ");
-  const label = p => join(p.cc === "TR" ? [p.il, p.ilce, p.t ? p.n : ""] : [country(p.cc), p.reg, p.n]);
+  // adlar.txt: ilk satır Türkiye illeri, sonra bilinen şehir ve bölgelerin altı dildeki adı (tr|en|de|es|fr|pt)
+  const DIL = ["tr", "en", "de", "es", "fr", "pt"], li = DIL.indexOf(LC); let iller, adlar, ulke;
+  const yukle = once(async () => { const [a, ...l] = (await get("adlar.txt", "text")).trim().split("\n"), m = new Map; for (const s of l) { const r = s.split("|"); for (const n of r) if (!m.has(n)) m.set(n, r) } iller = new Set(a.split("|")); adlar = m; return true });
+  const nm = n => adlar?.get(n)?.[li] || n;
+  const label = p => p.cc === "TR" ? join([LC === "tr" ? "" : country("TR"), p.il, p.ilce, p.t ? p.n : ""]) : join([country(p.cc), nm(p.reg), nm(p.n)]);
+  // Kayıtlı etiketi izleyenin diline çevirir: "İtalya, Lazio, Roma" ile "Italy, Lazio, Rome". Elle yazılmış özel adlara dokunmaz
+  const yerel = t => {
+    const a = (t || "").split(", "); if (!adlar || !t) return t || "";
+    if (!ulke) { ulke = new Map; for (const d of DIL) { const n = new Intl.DisplayNames([d], { type: "region", fallback: "none" }); for (let i = 0; i < 676; i++) { const c = String.fromCharCode(65 + i / 26, 65 + i % 26), x = n.of(c); if (x && !ulke.has(x)) ulke.set(x, c) } } }
+    const cc = a.length > 1 ? ulke.get(a[0]) : ""; if (cc === "TR" || !cc && iller.has(a[0])) { const r = cc ? a.slice(1) : a; return join(LC === "tr" ? r : [country("TR"), ...r]) }
+    return cc ? join([country(cc), ...a.slice(1).map(nm)]) : t
+  };
   // Türkiye: il, ilçe, mahalle ve köy. t: 0 il, 1 ilçe, 2 mahalle veya köy; r: aramada sıra; m: yarıçap (km)
   const turkey = once(async () => {
     const out = []; let il = "", ilce = "";
@@ -54,6 +66,7 @@ window.Harita = (() => {
   let hit; const land = async (lat, lon) => { const w = await world(), [x, y] = xy(w, lat, lon); hit ??= document.createElement("canvas").getContext("2d"); return w.c.find(c => c.cc && x >= c.b[0] && x <= c.b[2] && y >= c.b[1] && y <= c.b[3] && hit.isPointInPath(c.path ??= new Path2D(c.d), x, y, "evenodd"))?.cc || "" };
   const best = (l, lat, lon, max, score) => { const c = Math.cos(lat * Math.PI / 180); let b = null, bs = 1e9, bd = 0; for (const p of l) { const y = (p.lat - lat) * 111; if (y > max || y < -max) continue; const d = Math.hypot(((p.lon - lon + 540) % 360 - 180) * 111 * c, y), s = d <= max ? score(p, d) : 1e9; if (s < bs) { bs = s; b = p; bd = d } } return b && { ...b, km: bd, label: label(b) } };
   const near = async (lat, lon) => {
+    await yukle();
     const cc = await land(lat, lon).catch(() => ""), tr = cc === "TR" || !cc ? best(await turkey(), lat, lon, 25, (p, d) => p.t < 2 ? 1e9 : d / Math.max(.4, p.m)) : null; if (cc === "TR" && tr) return tr;
     const l = [...await big(), ...await small()], f = best(cc ? l.filter(p => p.cc === cc) : l, lat, lon, 150, (p, d) => p.semt ? 1e9 : d / 1.6 ** p.r); // büyük şehirler biraz öne alınır
     return tr && (!f || tr.km < f.km) ? tr : f;
@@ -61,12 +74,12 @@ window.Harita = (() => {
   // Arama: sıra ve harf önemsiz ("gödence izmir", "Godence", "queens new york"). exact: yazılan, yerin tam adıdır; eski adlar geride kalır
   const search = async t => { const q = fold(t), r = await find(q), u = q.replace(/([aou])e/g, "$1"); return r.length || u === q ? r : find(u) }; // muenchen da olur
   const find = async q => {
-    if (q.length < 2) return []; const w = q.split(" "), key = [...w].sort().join(" ");
+    if (q.length < 2) return []; await yukle(); const w = q.split(" "), key = [...w].sort().join(" ");
     const run = l => { const m = new Map; for (const p of l) { p.f ??= [p.n, ...(p.alt ? p.alt.split("|") : [])].map(fold); if (!p.f.some(n => n.startsWith(q) || w.some(t => n.startsWith(t)))) continue; const full = p.f.some(n => n === q), lb = label(p), fl = fold(lb); let e = full || fl.split(" ").sort().join(" ") === key; if (!e && !p.f.some(n => n.startsWith(q))) { const ws = [...fl.split(" "), ...p.f.flatMap(n => n.split(" "))]; if (!w.every(t => ws.some(x => x.startsWith(t)))) continue; e = p.f.some(n => n.split(" ").every(x => w.includes(x))) } const s = (e ? p.f.length > 1 && !fl.split(" ").sort().join(" ").includes(key) && p.f[0] !== q && p.f.includes(q) ? p.cc === "TR" ? 8 : 17 : 20 : 0) + (p.cc === "TR" ? 4 : 0) + p.r - (p.semt ? 3 : 0), o = m.get(lb); if (!o || o.s < s) m.set(lb, { label: lb, lat: p.lat, lon: p.lon, s, exact: e }) } return [...m.values()] };
-    const [a, b] = await Promise.all([turkey(), big()]); let r = [...run(a), ...run(b)]; if (q.length > 3 && !r.some(x => x.exact)) r = r.concat(run(await small().catch(() => []))); return r.sort((x, y) => y.s - x.s || x.label.localeCompare(y.label, "tr")).slice(0, 8);
+    const [a, b] = await Promise.all([turkey(), big()]); let r = [...run(a), ...run(b)]; if (q.length > 3 && !r.some(x => x.exact)) r = r.concat(run(await small().catch(() => []))); return r.sort((x, y) => y.s - x.s || x.label.localeCompare(y.label, LC)).slice(0, 8);
   };
   // Eski etiketleri ("Göreme, Nevşehir", "Roma, İtalya") yeni sıraya çevirir; elle yazılmış özel adlara dokunmaz
-  const renew = async p => { const a = (p.place || "").split(", "); if (p.lat == null || a.length !== 2) return ""; const n = await near(p.lat, p.lon).catch(() => null); if (!n) return ""; if (n.cc === "TR" ? a[1] !== n.il : a[1] !== country(n.cc) && !(n.cc === "US" && a[1] === "ABD")) return ""; const h = (await search(a.join(" "))).find(x => x.exact && Math.hypot(x.lat - p.lat, x.lon - p.lon) < .5); return h ? h.label : n.label };
+  const renew = async p => { if (LC !== "tr") return ""; const a = (p.place || "").split(", "); if (p.lat == null || a.length !== 2) return ""; const n = await near(p.lat, p.lon).catch(() => null); if (!n) return ""; if (n.cc === "TR" ? a[1] !== n.il : a[1] !== country(n.cc) && !(n.cc === "US" && a[1] === "ABD")) return ""; const h = (await search(a.join(" "))).find(x => x.exact && Math.hypot(x.lat - p.lat, x.lon - p.lon) < .5); return h ? h.label : n.label };
 
   // ---- Dünya haritası
   const world = once(async () => { const w = await get("dunya.json", "json"); w.c = w.c.map(([cc, d]) => { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, x = 0, y = 0; for (const s of d.split("z")) { if (!s) continue; const n = s.match(/-?\d+/g).map(Number); x = n[0]; y = n[1]; for (let i = 2; ; i += 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (i >= n.length) break; x += n[i]; y += n[i + 1] } } return { cc, d, b: [x0, y0, x1, y1] } }); return w });
@@ -88,7 +101,7 @@ window.Harita = (() => {
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k * q, 0, 0, k * q, ox * q, oy * q); c.lineWidth = .8 / k; c.lineJoin = "round"; c.strokeStyle = col.backgroundColor;
       const x0 = v.x - v.s / 2, x1 = v.x + v.s / 2, hh = H / k / 2; for (const p of paths) { if (p.b[0] > x1 || p.b[2] < x0 || p.b[1] > v.y + hh || p.b[3] < v.y - hh) continue; c.fillStyle = p.on ? col.outlineColor : col.color; c.fill(p.p); c.stroke(p.p) }
       const cl = []; for (const p of pts) { const X = p.x * k + ox, Y = p.y * k + oy, o = cl.find(a => Math.hypot(a.X - X, a.Y - Y) < 48); o ? o.g.push(p) : cl.push({ X, Y, g: [p] }) }
-      const nk = cl.map(a => a.g.map(p => p.k).join("|")).join("#"); if (nk !== key) { key = nk; box.replaceChildren(...cl.map(a => { const b = document.createElement("button"), l = a.g.flatMap(p => p.l), i = document.createElement("img"); b.type = "button"; b.className = "pin"; b.setAttribute("aria-label", a.g.map(p => p.name).slice(0, 4).join(", ") + ", " + l.length + " anı"); i.alt = ""; i.draggable = false; b.append(i); if (l.length > 1) { const s = document.createElement("span"); s.textContent = l.length; b.append(s) } b.onclick = () => { const [x, y, s] = frame(w, a.g, W / H, 60); a.g.length > 1 && s < v.s * .8 && v.s > 60 ? (Object.assign(v, { x, y, s }), draw()) : open(l, a.g) }; img(i, l[0].id); return b })) }
+      const nk = cl.map(a => a.g.map(p => p.k).join("|")).join("#"); if (nk !== key) { key = nk; box.replaceChildren(...cl.map(a => { const b = document.createElement("button"), l = a.g.flatMap(p => p.l), i = document.createElement("img"); b.type = "button"; b.className = "pin"; b.setAttribute("aria-label", a.g.map(p => p.name).slice(0, 4).join(", ") + ", " + `${l.length} anı`); i.alt = ""; i.draggable = false; b.append(i); if (l.length > 1) { const s = document.createElement("span"); s.textContent = l.length; b.append(s) } b.onclick = () => { const [x, y, s] = frame(w, a.g, W / H, 60); a.g.length > 1 && s < v.s * .8 && v.s > 60 ? (Object.assign(v, { x, y, s }), draw()) : open(l, a.g) }; img(i, l[0].id); return b })) }
       cl.forEach((a, i) => { box.children[i].style.translate = `${a.X - 26}px ${a.Y - 58}px`; box.children[i].style.visibility = a.X < -30 || a.X > W + 30 || a.Y < 0 || a.Y > H + 60 ? "hidden" : "" });
     };
     const draw = () => raf ||= requestAnimationFrame(paint), zoom = (f, px = W / 2, py = H / 2) => { const k = v.s / W, s = Math.min(w.w, Math.max(60, v.s * f)); v.x += (px - W / 2) * (k - s / W); v.y += (py - H / 2) * (k - s / W); v.s = s; draw() };
@@ -108,5 +121,5 @@ window.Harita = (() => {
     new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a && (a !== W || b !== H)) { W = a; H = b; draw() } }).observe(el);
     matchMedia("(prefers-color-scheme:dark)").addEventListener("change", draw); el.view = v; return pts;
   }
-  return { read, near, search, renew, fold, country, world, group, frame, mount };
+  return { yukle, yerel, read, near, search, renew, fold, country, world, group, frame, mount };
 })();

@@ -2,6 +2,7 @@
 // Baskı kitabı: 210 x 210 mm. bleed=3 ise matbaa dosyası (taşma payı), 0 ise tam ölçü.
 // Yazı ve zeminler CMYK, fotoğraflar sRGB JPEG'dir. Hiçbir fotoğraf kırpılmaz (kapaktaki daire hariç).
 window.Kitap = (() => {
+  const LC = document.documentElement.lang, ROOT = LC === "tr" ? "" : "../";
   const MM = 72 / 25.4, W = 210, L = PDFLib;
   const C = {
     sari: { bg: [0, .18, .75, 0], act: [.85, .95, 0, .1], ink: [.85, .85, .2, .45] },
@@ -17,7 +18,7 @@ window.Kitap = (() => {
     yesil: [["M0-30C34-14 26 22 0 30-26 22-34-14 0-30z", "act"], ["M0-14C24-28 34 0 22 18 12 32 6 26 0 26s-12 6-22-8C-34 0-24-28 0-14z", "red"]]
   };
   let fonts;
-  const file = async n => { const r = await fetch("kitap/" + n); if (!r.ok) throw new Error("yazı tipi"); return r.arrayBuffer() };
+  const file = async n => { const r = await fetch(ROOT + "kitap/" + n); if (!r.ok) throw new Error("yazı tipi"); return r.arrayBuffer() };
 
   async function build(o) {
     fonts ??= await Promise.all(["lora.ttf", "lora-i.ttf", "baloo.ttf"].map(file)).catch(e => { fonts = null; throw e });
@@ -26,7 +27,7 @@ window.Kitap = (() => {
     const mk = async () => {
       const d = await L.PDFDocument.create(); d.registerFontkit(fontkit);
       const f = {}; for (const [i, k] of ["r", "i", "b"].entries()) { f[k] = await d.embedFont(fonts[i], { subset: false }); f[k].cs = new Set(f[k].getCharacterSet()) }
-      d.setTitle(opt.title); d.setCreator("pranatalents.com"); d.setLanguage("tr-TR"); return { d, f }
+      d.setTitle(opt.title); d.setCreator("pranatalents.com"); d.setLanguage(LC); return { d, f }
     };
     const safe = (f, s) => [...String(s ?? "").normalize("NFC").replace(/\t/g, " ")].filter(c => f.cs.has(c.codePointAt(0))).join("");
     const wid = (f, s, z) => { const m = f.wc ??= new Map; let w = m.get(s); if (w === undefined) m.set(s, w = f.widthOfTextAtSize(s, 100)); return w * z / 100 / MM };
@@ -68,7 +69,7 @@ window.Kitap = (() => {
       const ink = cm(th.ink), cx = x0 + 105, [a, b] = TOY[S.theme] || TOY.sari; q.line(cx, -B, cx, 40, 1.6, ink); q.p.drawSvgPath("M-58 0Q0-23 58 0", { x: q.X(cx), y: q.Y(27), scale: MM, borderColor: ink, borderWidth: 1.6 / MM }); q.line(cx - 58, 27, cx - 58, 50, 1.6, ink); q.line(cx + 58, 27, cx + 58, 58, 1.6, ink); q.svg(a[0], cx - 58, 62, .42, color(a[1])); q.svg(b[0], cx + 58, 70, .4, color(b[1]));
       const cy = 82, r = 38; q.p.drawCircle({ x: q.X(cx), y: q.Y(cy), size: (r + 3) * MM, color: WH });
       if (opt.cover) { const m = r * MM, X = q.X(cx), Y = q.Y(cy), z = .5523 * m, R = await ratioOf(opt.cover.id), w = 2 * r * opt.cover.z * Math.max(1, R), h = 2 * r * opt.cover.z * Math.max(1, 1 / R), lx = Math.min(cx - r, Math.max(cx + r - w, cx - w * opt.cover.x)), ty = Math.min(cy - r, Math.max(cy + r - h, cy - h * opt.cover.y)); q.p.pushOperators(L.pushGraphicsState(), L.moveTo(X + m, Y), L.appendBezierCurve(X + m, Y + z, X + z, Y + m, X, Y + m), L.appendBezierCurve(X - z, Y + m, X - m, Y + z, X - m, Y), L.appendBezierCurve(X - m, Y - z, X - z, Y - m, X, Y - m), L.appendBezierCurve(X + z, Y - m, X + m, Y - z, X + m, Y), L.closePath(), L.clip(), L.endPath()); q.img(await pic(k, opt.cover.id, w), lx, ty, w, h); q.p.pushOperators(L.popGraphicsState()) } else q.p.drawCircle({ x: q.X(cx), y: q.Y(cy), size: r * MM, color: cm(th.act) });
-      let z = 44; while (z > 20 && wrap(k.f.b, opt.title, z, 176).length > 1) z -= 2; const ls = wrap(k.f.b, opt.title, z, 176).slice(0, 3); const e = q.lines(ls, x0 + 17, 146, z, z * .42, k.f.b, ink, "c", 176); if (opt.to) q.lines(wrap(k.f.i, opt.to + " için", 16, 160).slice(0, 2), x0 + 25, Math.max(e + 2, 164), 16, 8, k.f.i, ink, "c", 160)
+      let z = 44; while (z > 20 && wrap(k.f.b, opt.title, z, 176).length > 1) z -= 2; const ls = wrap(k.f.b, opt.title, z, 176).slice(0, 3); const e = q.lines(ls, x0 + 17, 146, z, z * .42, k.f.b, ink, "c", 176); if (opt.to) q.lines(wrap(k.f.i, `${opt.to} için`, 16, 160).slice(0, 2), x0 + 25, Math.max(e + 2, 164), 16, 8, k.f.i, ink, "c", 160)
     };
     // ---- Duvar takvimi: A4 yatay, kapak ve 12 ay. Üst 12 mm tel cilt için boş
     if (o.cal) {
@@ -77,7 +78,7 @@ window.Kitap = (() => {
       for (let m = 0; m < 12; m++) {
         o.step(`Takvim hazırlanıyor: ${m + 1} / 12`); await nap(); const g = page(c, H), y = start[0] + Math.floor((start[1] + m) / 12), mo = (start[1] + m) % 12, p = S.photos.find(x => x.id === ids[m]); pages.push(g);
         g.rect(-B, -B, 150 + B, W + 2 * B, cm(th.bg)); if (p) { const r = await ratioOf(p.id), [w, h] = fit(r, 122, 150), t = wrap(F.r, p.text, 11, 122).slice(0, 2), s = [p.place, T.fmt(p.date)].filter(Boolean).join(", "), all = h + (p.text ? t.length * 5.4 : 0) + 10, py = Math.max(16, (W - all) / 2), px = 14 + (122 - w) / 2; g.rect(px - 3, py - 3, w + 6, h + 6, WH); g.img(await pic(c, p.id, w), px, py, w, h); let e = py + h + 11; if (p.text) e = g.lines(t, 14, e, 11, 5.4, F.r, cm(th.ink), "c", 122); if (s) g.lines(wrap(F.i, s, 9, 122).slice(0, 2), 14, e, 9, 4.5, F.i, cm(th.ink), "c", 122) }
-        const name = new Date(y, mo, 1).toLocaleDateString("tr-TR", { month: "long" }); g.text(name, x0, 34, 40, F.b, cm(th.act)); g.text(String(y), x0 + 123, 34, 20, F.b, cm(th.ink), "r"); DAY.forEach((d, i) => g.text(d, x0 + i * cw + 1, 47, 9.5, F.b, i > 4 ? cm(RED) : cm(th.ink)));
+        const name = new Date(y, mo, 1).toLocaleDateString(LC, { month: "long" }); g.text(name, x0, 34, 40, F.b, cm(th.act)); g.text(String(y), x0 + 123, 34, 20, F.b, cm(th.ink), "r"); DAY.forEach((d, i) => g.text(d, x0 + i * cw + 1, 47, 9.5, F.b, i > 4 ? cm(RED) : cm(th.ink)));
         const first = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(), rows = Math.ceil((first + n) / 7), rh = 150 / rows, z = rows > 5 ? 6.8 : 7.6, lh = z * .4;
         for (let d = 1; d <= n; d++) { const i = first + d - 1, cx = x0 + (i % 7) * cw, cy = 50 + Math.floor(i / 7) * rh, k = `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, ev = marks.filter(e => e.d === k), red = i % 7 === 6 || i % 7 === 5 || ev.some(e => e.off); if (ev.some(e => !e.off)) g.rect(cx, cy, cw - 1.2, rh - 1.2, cm(th.bg)); g.line(cx, cy, cx + cw - 1.2, cy, .5, LG); g.text(String(d), cx + 1, cy + 6.6, 15, F.b, red ? cm(RED) : cm(th.ink)); const l = ev.flatMap(e => wrap(F.r, e.t, z, cw - 2.2)), room = Math.floor((rh - 9) / lh); g.lines(l.slice(0, room), cx + 1, cy + 10.4, z, lh, F.r, cm(th.ink)) }
       }
@@ -104,7 +105,7 @@ window.Kitap = (() => {
     const p4 = p => (p.place || "").split(", ").at(-1); // dörtlü sayfada yer dar
     const cap = p => [p.text, [p.place, p.date && T.fmt(p.date) + ", " + T.age(S.child.birth, p.date), p.by && "Ekleyen: " + p.by].filter(Boolean).join(". ")];
     // 1. sayfa: iç kapak, 2: boş, 3: önsöz, 4: boş/devam, içindekiler
-    add(false); g.lines(wrap(F.b, opt.title, 34, 160), 25, 88, 34, 14, F.b, cm(th.act), "c", 160); if (opt.to) g.lines(wrap(F.i, opt.to + " için", 15, 150), 30, 128, 15, 8, F.i, K, "c", 150); add(false);
+    add(false); g.lines(wrap(F.b, opt.title, 34, 160), 25, 88, 34, 14, F.b, cm(th.act), "c", 160); if (opt.to) g.lines(wrap(F.i, `${opt.to} için`, 15, 150), 30, 128, 15, 8, F.i, K, "c", 150); add(false);
     if (opt.msg) { g = null; h2("Önsöz"); para(opt.msg, 14, 8, F.r); if (opt.sign) { y += 5; need(8); g.text(opt.sign, left(), y + 4, 13, F.i) } if (pages.length % 2) add(false) }
     const tocPage = add(false); add(false); g = null;
     const has = k => opt.sec.has(k), who = n => opt.who.has(n.from || ""), by = (a, b) => (a.date || "9").localeCompare(b.date || "9"), N = t => S.notes.filter(n => n.type === t && who(n)).sort(by);
@@ -114,7 +115,7 @@ window.Kitap = (() => {
     const told = new Set(["oyku", "ilk", "not"].filter(has).flatMap(N).flatMap(n => (n.scans || []).map(x => x.id)));
     const ph = S.photos.filter(p => p.kind !== "video" && (!opt.fav || p.fav) && !told.has(p.id) && (!p.by || opt.who.has(p.by))).sort(by), dated = ph.filter(p => p.date);
     if (has("foto") && ph.length) {
-      opener("Fotoğraflar", dated.length ? T.fmt(dated[0].date) + " ile " + T.fmt(dated.at(-1).date) + " arası" : ""); let i = 0;
+      opener("Fotoğraflar", dated.length ? `${T.fmt(dated[0].date)} ile ${T.fmt(dated.at(-1).date)} arası` : ""); let i = 0;
       while (i < ph.length) {
         o.step(`Fotoğraflar yerleştiriliyor: ${i + 1} / ${ph.length}`); await nap(); const p = ph[i], q = ph[i + 1], solo = x => x.fav || (x.text || "").length > 90; let four = ph.slice(i, i + 4);
         if (four.length === 4 && four.every(x => !solo(x) && !x.text)) { add(); const x0 = left(); for (const [j, x] of four.entries()) { const [w, h] = fit(await ratioOf(x.id), 85, 78), cx = x0 + (j % 2) * 91, cy = 14 + (j > 1 ? 90 : 0); g.img(await pic(c, x.id, w), cx + (85 - w) / 2, cy + (78 - h) / 2, w, h); g.text([p4(x), T.fmt(x.date), x.by].filter(Boolean).join(", "), cx, cy + 83, 8.5, F.i, GR, "c", 85) } i += 4 }
@@ -127,18 +128,18 @@ window.Kitap = (() => {
     const gz = S.photos.filter(p => p.lat != null && (!p.by || opt.who.has(p.by)));
     if (has("gezi") && gz.length && o.H) {
       const w = await o.H.world().catch(() => null); if (!w) o.warn("Harita sayfası hazırlanamadı."); else {
-        const MH = 118, first = p => p.l.map(x => x.date).filter(Boolean).sort()[0] || "9", all = o.H.group(w, gz), pts = (all.length > 20 ? o.H.group(w, gz, 2) : all).sort((a, b) => first(a).localeCompare(first(b))); opener("Gezdiğin yerler", pts.length > 1 ? pts.length + " farklı yerde birlikteydik" : "");
+        const MH = 118, first = p => p.l.map(x => x.date).filter(Boolean).sort()[0] || "9", all = o.H.group(w, gz), pts = (all.length > 20 ? o.H.group(w, gz, 2) : all).sort((a, b) => first(a).localeCompare(first(b))); opener("Gezdiğin yerler", pts.length > 1 ? `${pts.length} farklı yerde birlikteydik` : "");
         add(); const X0 = -B, WW = W + 2 * B, HH = MH + B; let [cx, cy, s] = o.H.frame(w, pts, WW / HH, 1100); cx = Math.max(s / 2, Math.min(w.w - s / 2, cx)); const k = WW / s, vh = HH / k; cy = vh >= w.h ? w.h / 2 : Math.max(vh / 2, Math.min(w.h - vh / 2, cy)); const ox = X0 + WW / 2 - cx * k, oy = -B + HH / 2 - cy * k;
         g.rect(X0, -B, WW, HH, cm([.14, .03, 0, 0])); g.p.pushOperators(L.pushGraphicsState(), L.rectangle(g.X(X0), g.Y(MH), WW * MM, HH * MM), L.clip(), L.endPath());
         for (const q of w.c) if (q.b[2] > cx - s / 2 && q.b[0] < cx + s / 2 && q.b[3] > cy - vh / 2 && q.b[1] < cy + vh / 2) g.p.drawSvgPath(q.d, { x: g.X(ox), y: g.Y(oy), scale: k * MM, color: cm([0, .02, .08, .02]), borderColor: cm([.1, .06, .02, .22]), borderWidth: .35 / (k * MM) });
         g.p.pushOperators(L.popGraphicsState());
         const dot = (i, x, y2, d, z) => { const t = String(i + 1); g.p.drawCircle({ x: g.X(x), y: g.Y(y2), size: d * MM, color: cm(RED), borderColor: WH, borderWidth: 1 }); g.text(t, x - 5, y2 + 1.1, t.length > 2 ? 6.5 : z, F.b, WH, "c", 10) };
         pts.forEach((p, i) => dot(i, ox + p.x * k, oy + p.y * k, 3.1, 9));
-        y = MH + 12; g.flow = true; const month = d => new Date(d + "T12:00").toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+        y = MH + 12; g.flow = true; const month = d => new Date(d + "T12:00").toLocaleDateString(LC, { month: "long", year: "numeric" });
         pts.forEach((p, i) => { need(8.5); const d = p.l.map(x => x.date).filter(Boolean).sort(), m = [...new Set([d[0], d.at(-1)].filter(Boolean).map(month))].join(" - "), mw = wid(F.i, m, 10); dot(i, left() + 3, y + 2.6, 2.8, 8.5); g.text(wrap(F.r, p.name, 12, TW - mw - 14)[0], left() + 9, y + 4, 12, F.r); g.text(m, left() + TW, y + 4, 10, F.i, GR, "r"); y += 8.5 }); g = null
       }
     }
-    if (has("buyume") && S.growth.length) { opener("Nasıl büyüdün", ""); need(20); const l = [...S.growth].sort(by), col = [0, 58, 100, 140]; const row = (a, f, k) => { need(13); a.forEach((s, i) => g.text(s, left() + col[i], y + 5, 12.5, f, k)); y += 9; g.line(left(), y, left() + TW, y, .4, L.cmyk(0, 0, 0, .25)); y += 3 }; row(["Tarih", "Kilo", "Boy", "Yaş"], F.b, cm(th.act)); for (const r of l) row([T.fmt(r.date), r.kg ? r.kg.toLocaleString("tr-TR") + " kg" : "", r.cm ? r.cm.toLocaleString("tr-TR") + " cm" : "", T.age(S.child.birth, r.date)], F.r, K) }
+    if (has("buyume") && S.growth.length) { opener("Nasıl büyüdün", ""); need(20); const l = [...S.growth].sort(by), col = [0, 58, 100, 140]; const row = (a, f, k) => { need(13); a.forEach((s, i) => g.text(s, left() + col[i], y + 5, 12.5, f, k)); y += 9; g.line(left(), y, left() + TW, y, .4, L.cmyk(0, 0, 0, .25)); y += 3 }; row(["Tarih", "Kilo", "Boy", "Yaş"], F.b, cm(th.act)); for (const r of l) row([T.fmt(r.date), r.kg ? r.kg.toLocaleString(LC) + " kg" : "", r.cm ? r.cm.toLocaleString(LC) + " cm" : "", T.age(S.child.birth, r.date)], F.r, K) }
     // Kapanış, sonra 4'ün katına ve en az 24'e tamamlanır: boş kalan sayfalar elle yazmak için
     const names = [...new Set([...N("oyku"), ...N("mektup")].filter(n => has(n.type)).map(n => n.from).filter(Boolean))];
     while (pages.length < 23 || (pages.length + 1) % 4) { add(false); g.text("Buraya siz yazın", 14, 26, 14, F.b, cm(th.act), "c", 182); for (let q = 42; q < 190; q += 11) g.line(20, q, 190, q, .4, L.cmyk(0, 0, 0, .3)) }

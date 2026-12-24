@@ -1,0 +1,135 @@
+Adana|Adıyaman|Afyonkarahisar|Ağrı|Aksaray|Amasya|Ankara|Antalya|Ardahan|Artvin|Aydın|Balıkesir|Bartın|Batman|Bayburt|Bilecik|Bingöl|Bitlis|Bolu|Burdur|Bursa|Çanakkale|Çankırı|Çorum|Denizli|Diyarbakır|Düzce|Edirne|Elazığ|Erzincan|Erzurum|Eskişehir|Gaziantep|Giresun|Gümüşhane|Hakkâri|Hatay|Iğdır|Isparta|İstanbul|İzmir|Kahramanmaraş|Karabük|Karaman|Kars|Kastamonu|Kayseri|Kilis|Kırıkkale|Kırklareli|Kırşehir|Kocaeli|Konya|Kütahya|Malatya|Manisa|Mardin|Mersin|Muğla|Muş|Nevşehir|Niğde|Ordu|Osmaniye|Rize|Sakarya|Samsun|Şanlıurfa|Siirt|Sinop|Şırnak|Sivas|Tekirdağ|Tokat|Trabzon|Tunceli|Uşak|Van|Yalova|Yozgat|Zonguldak
+Londra|London|London|Londres|Londres|Londres
+Roma|Rome|Rom|Roma|Rome|Roma
+Atina|Athens|Athen|Atenas|Athènes|Atenas
+Viyana|Vienna|Wien|Viena|Vienne|Viena
+Münih|Munich|München|Múnich|Munich|Munique
+Kahire|Cairo|Kairo|El Cairo|Le Caire|Cairo
+Selanik|Thessaloniki|Thessaloniki|Salónica|Thessalonique|Salônica
+Venedik|Venice|Venedig|Venecia|Venise|Veneza
+Floransa|Florence|Florenz|Florencia|Florence|Florença
+Milano|Milan|Mailand|Milán|Milan|Milão
+Napoli|Naples|Neapel|Nápoles|Naples|Nápoles
+Torino|Turin|Turin|Turín|Turin|Turim
+Prag|Prague|Prag|Praga|Prague|Praga
+Varşova|Warsaw|Warschau|Varsovia|Varsovie|Varsóvia
+Brüksel|Brussels|Brüssel|Bruselas|Bruxelles|Bruxelas
+Cenevre|Geneva|Genf|Ginebra|Genève|Genebra
+Zürih|Zurich|Zürich|Zúrich|Zurich|Zurique
+Luzern|Lucerne|Luzern|Lucerna|Lucerne|Lucerna
+Köln|Cologne|Köln|Colonia|Cologne|Colônia
+Kopenhag|Copenhagen|Kopenhagen|Copenhague|Copenhague|Copenhague
+Lizbon|Lisbon|Lissabon|Lisboa|Lisbonne|Lisboa
+Sevilla|Seville|Sevilla|Sevilla|Séville|Sevilha
+Moskova|Moscow|Moskau|Moscú|Moscou|Moscou
+St. Petersburg|Saint Petersburg|Sankt Petersburg|San Petersburgo|Saint-Pétersbourg|São Petersburgo
+Kiev|Kyiv|Kyjiw|Kiev|Kiev|Kiev
+Bükreş|Bucharest|Bukarest|Bucarest|Bucarest|Bucareste
+Sofya|Sofia|Sofia|Sofía|Sofia|Sófia
+Belgrad|Belgrade|Belgrad|Belgrado|Belgrade|Belgrado
+Saraybosna|Sarajevo|Sarajevo|Sarajevo|Sarajevo|Sarajevo
+Üsküp|Skopje|Skopje|Skopie|Skopje|Skopje
+Priştine|Pristina|Pristina|Pristina|Pristina|Pristina
+Tiran|Tirana|Tirana|Tirana|Tirana|Tirana
+Bakü|Baku|Baku|Bakú|Bakou|Baku
+Tiflis|Tbilisi|Tiflis|Tiflis|Tbilissi|Tbilisi
+Batum|Batumi|Batumi|Batumi|Batoumi|Batumi
+Tahran|Tehran|Teheran|Teherán|Téhéran|Teerã
+Bağdat|Baghdad|Bagdad|Bagdad|Bagdad|Bagdá
+Şam|Damascus|Damaskus|Damasco|Damas|Damasco
+Halep|Aleppo|Aleppo|Alepo|Alep|Alepo
+Beyrut|Beirut|Beirut|Beirut|Beyrouth|Beirute
+Kudüs|Jerusalem|Jerusalem|Jerusalén|Jérusalem|Jerusalém
+Mekke|Mecca|Mekka|La Meca|La Mecque|Meca
+Medine|Medina|Medina|Medina|Médine|Medina
+Riyad|Riyadh|Riad|Riad|Riyad|Riad
+Cidde|Jeddah|Dschidda|Yeda|Djeddah|Jidá
+Tokyo|Tokyo|Tokio|Tokio|Tokyo|Tóquio
+Pekin|Beijing|Peking|Pekín|Pékin|Pequim
+Şanghay|Shanghai|Shanghai|Shanghái|Shanghai|Xangai
+Seul|Seoul|Seoul|Seúl|Séoul|Seul
+Singapur|Singapore|Singapur|Singapur|Singapour|Singapura
+New York|New York|New York|Nueva York|New York|Nova Iorque
+Meksiko|Mexico City|Mexiko-Stadt|Ciudad de México|Mexico|Cidade do México
+Havana|Havana|Havanna|La Habana|La Havane|Havana
+Cezayir|Algiers|Algier|Argel|Alger|Argel
+Tunus|Tunis|Tunis|Túnez|Tunis|Túnis
+Kazablanka|Casablanca|Casablanca|Casablanca|Casablanca|Casablanca
+Marakeş|Marrakesh|Marrakesch|Marrakech|Marrakech|Marrakech
+Cape Town|Cape Town|Kapstadt|Ciudad del Cabo|Le Cap|Cidade do Cabo
+Sidney|Sydney|Sydney|Sídney|Sydney|Sydney
+Lefkoşa|Nicosia|Nikosia|Nicosia|Nicosie|Nicósia
+Girne|Kyrenia|Kyrenia|Kyrenia|Kyrenia|Kyrenia
+Gazimağusa|Famagusta|Famagusta|Famagusta|Famagouste|Famagusta
+Limasol|Limassol|Limassol|Limasol|Limassol|Limassol
+Baf|Paphos|Paphos|Pafos|Paphos|Pafos
+Midilli|Mytilene|Mytilini|Mitilene|Mytilène|Mitilene
+Rodos|Rhodes|Rhodos|Rodas|Rhodes|Rodes
+İstanköy|Kos|Kos|Cos|Kos|Cós
+Sakız|Chios|Chios|Quíos|Chios|Quios
+Anvers|Antwerp|Antwerpen|Amberes|Anvers|Antuérpia
+Strazburg|Strasbourg|Straßburg|Estrasburgo|Strasbourg|Estrasburgo
+Marsilya|Marseille|Marseille|Marsella|Marseille|Marselha
+Lüksemburg|Luxembourg|Luxemburg|Luxemburgo|Luxembourg|Luxemburgo
+Taşkent|Tashkent|Taschkent|Taskent|Tachkent|Tashkent
+Semerkant|Samarkand|Samarkand|Samarcanda|Samarcande|Samarcanda
+Buhara|Bukhara|Buchara|Bujará|Boukhara|Bucara
+Almatı|Almaty|Almaty|Almaty|Almaty|Almaty
+Bişkek|Bishkek|Bischkek|Biskek|Bichkek|Bishkek
+Kuveyt|Kuwait City|Kuwait-Stadt|Ciudad de Kuwait|Koweït|Cidade do Kuwait
+Barselona|Barcelona|Barcelona|Barcelona|Barcelone|Barcelona
+Hannover|Hanover|Hannover|Hannover|Hanovre|Hanôver
+Nürnberg|Nuremberg|Nürnberg|Núremberg|Nuremberg|Nuremberg
+Edinburgh|Edinburgh|Edinburgh|Edimburgo|Édimbourg|Edimburgo
+İngiltere|England|England|Inglaterra|Angleterre|Inglaterra
+İskoçya|Scotland|Schottland|Escocia|Écosse|Escócia
+Galler|Wales|Wales|Gales|Pays de Galles|País de Gales
+Kuzey İrlanda|Northern Ireland|Nordirland|Irlanda del Norte|Irlande du Nord|Irlanda do Norte
+Bavyera|Bavaria|Bayern|Baviera|Bavière|Baviera
+Berlin|Berlin|Berlin|Berlín|Berlin|Berlim
+Saksonya|Saxony|Sachsen|Sajonia|Saxe|Saxônia
+Aşağı Saksonya|Lower Saxony|Niedersachsen|Baja Sajonia|Basse-Saxe|Baixa Saxônia
+Saksonya-Anhalt|Saxony-Anhalt|Sachsen-Anhalt|Sajonia-Anhalt|Saxe-Anhalt|Saxônia-Anhalt
+Hessen|Hesse|Hessen|Hesse|Hesse|Hesse
+Türingiya|Thuringia|Thüringen|Turingia|Thuringe|Turíngia
+Kuzey Ren-Vestfalya|North Rhine-Westphalia|Nordrhein-Westfalen|Renania del Norte-Westfalia|Rhénanie-du-Nord-Westphalie|Renânia do Norte-Vestfália
+Renanya-Palatina|Rhineland-Palatinate|Rheinland-Pfalz|Renania-Palatinado|Rhénanie-Palatinat|Renânia-Palatinado
+Baden-Württemberg|Baden-Württemberg|Baden-Württemberg|Baden-Wurtemberg|Bade-Wurtemberg|Baden-Württemberg
+Hamburg|Hamburg|Hamburg|Hamburgo|Hambourg|Hamburgo
+Toskana|Tuscany|Toskana|Toscana|Toscane|Toscana
+Sicilya|Sicily|Sizilien|Sicilia|Sicile|Sicília
+Sardinya|Sardinia|Sardinien|Cerdeña|Sardaigne|Sardenha
+Lombardiya|Lombardy|Lombardei|Lombardía|Lombardie|Lombardia
+Piyemonte|Piedmont|Piemont|Piamonte|Piémont|Piemonte
+Puglia|Apulia|Apulien|Apulia|Pouilles|Apúlia
+Marche|Marche|Marken|Las Marcas|Marches|Marcas
+Lazio|Lazio|Latium|Lacio|Latium|Lácio
+Veneto|Veneto|Venetien|Véneto|Vénétie|Véneto
+Korsika|Corsica|Korsika|Córcega|Corse|Córsega
+Bretanya|Brittany|Bretagne|Bretaña|Bretagne|Bretanha
+Normandiya|Normandy|Normandie|Normandía|Normandie|Normandia
+Katalonya|Catalonia|Katalonien|Cataluña|Catalogne|Catalunha
+Endülüs|Andalusia|Andalusien|Andalucía|Andalousie|Andaluzia
+Bask Bölgesi|Basque Country|Baskenland|País Vasco|Pays basque|País Basco
+Kanarya Adaları|Canary Islands|Kanarische Inseln|Islas Canarias|Îles Canaries|Ilhas Canárias
+Balear Adaları|Balearic Islands|Balearen|Islas Baleares|Îles Baléares|Ilhas Baleares
+Valensiya|Valencia|Valencia|Valencia|Valence|Valência
+Galiçya|Galicia|Galicien|Galicia|Galice|Galiza
+Kuzey Hollanda|North Holland|Nordholland|Holanda Septentrional|Hollande-Septentrionale|Holanda do Norte
+Güney Hollanda|South Holland|Südholland|Holanda Meridional|Hollande-Méridionale|Holanda do Sul
+Attika|Attica|Attika|Ática|Attique|Ática
+Girit|Crete|Kreta|Creta|Crète|Creta
+Orta Makedonya|Central Macedonia|Zentralmakedonien|Macedonia Central|Macédoine-Centrale|Macedônia Central
+Doğu Makedonya ve Trakya|East Macedonia and Thrace|Ostmakedonien und Thrakien|Macedonia Oriental y Tracia|Macédoine-Orientale-et-Thrace|Macedônia Oriental e Trácia
+Kuzey Ege|North Aegean|Nördliche Ägäis|Egeo Septentrional|Égée-Septentrionale|Egeu Setentrional
+Güney Ege|South Aegean|Südliche Ägäis|Egeo Meridional|Égée-Méridionale|Egeu Meridional
+İyonya Adaları|Ionian Islands|Ionische Inseln|Islas Jónicas|Îles Ioniennes|Ilhas Jônicas
+Teselya|Thessaly|Thessalien|Tesalia|Thessalie|Tessália
+Mora|Peloponnese|Peloponnes|Peloponeso|Péloponnèse|Peloponeso
+Tirol|Tyrol|Tirol|Tirol|Tyrol|Tirol
+Aşağı Avusturya|Lower Austria|Niederösterreich|Baja Austria|Basse-Autriche|Baixa Áustria
+Yukarı Avusturya|Upper Austria|Oberösterreich|Alta Austria|Haute-Autriche|Alta Áustria
+Kaliforniya|California|Kalifornien|California|Californie|Califórnia
+Acara|Adjara|Adscharien|Ayaria|Adjarie|Adjara
+İskenderiye|Alexandria|Alexandria|Alejandría|Alexandrie|Alexandria
+Başkent Bölgesi|Capital Region|Hauptstadtregion|Región Capital|Hovedstaden|Região da Capital
