@@ -80,7 +80,7 @@ window.Kitap = (() => {
         else { add(); const [w, h] = fit(await ratioOf(x.id), TW, 170); g.img(await pic(c, x.id, w), left() + (TW - w) / 2, 18, w, h); if (n.from) g.text(n.from, left(), 194, 9.5, F.i, GR, "c", TW) } g = null
       } y += 9
     };
-    const p4 = p => (p.place || "").split(",")[0]; // dörtlü sayfada yer dar
+    const p4 = p => (p.place || "").split(", ").at(-1); // dörtlü sayfada yer dar
     const cap = p => [p.text, [p.place, p.date && T.fmt(p.date) + ", " + T.age(S.child.birth, p.date), p.by && "Ekleyen: " + p.by].filter(Boolean).join(". ")];
     // 1. sayfa: iç kapak, 2: boş, 3: önsöz, 4: boş/devam, içindekiler
     add(false); g.lines(wrap(F.b, opt.title, 34, 160), 25, 88, 34, 14, F.b, cm(th.act), "c", 160); if (opt.to) g.lines(wrap(F.i, opt.to + " için", 15, 150), 30, 128, 15, 8, F.i, K, "c", 150); add(false);
@@ -106,7 +106,7 @@ window.Kitap = (() => {
     const gz = S.photos.filter(p => p.lat != null && (!p.by || opt.who.has(p.by)));
     if (has("gezi") && gz.length && o.H) {
       const w = await o.H.world().catch(() => null); if (!w) o.warn("Harita sayfası hazırlanamadı."); else {
-        const MH = 118, first = p => p.l.map(x => x.date).filter(Boolean).sort()[0] || "9", pts = o.H.group(w, gz).sort((a, b) => first(a).localeCompare(first(b))); opener("Gezdiğin yerler", pts.length > 1 ? pts.length + " farklı yerde birlikteydik" : "");
+        const MH = 118, first = p => p.l.map(x => x.date).filter(Boolean).sort()[0] || "9", all = o.H.group(w, gz), pts = (all.length > 20 ? o.H.group(w, gz, 2) : all).sort((a, b) => first(a).localeCompare(first(b))); opener("Gezdiğin yerler", pts.length > 1 ? pts.length + " farklı yerde birlikteydik" : "");
         add(); const X0 = -B, WW = W + 2 * B, HH = MH + B; let [cx, cy, s] = o.H.frame(w, pts, WW / HH, 1100); cx = Math.max(s / 2, Math.min(w.w - s / 2, cx)); const k = WW / s, vh = HH / k; cy = vh >= w.h ? w.h / 2 : Math.max(vh / 2, Math.min(w.h - vh / 2, cy)); const ox = X0 + WW / 2 - cx * k, oy = -B + HH / 2 - cy * k;
         g.rect(X0, -B, WW, HH, cm([.14, .03, 0, 0])); g.p.pushOperators(L.pushGraphicsState(), L.rectangle(g.X(X0), g.Y(MH), WW * MM, HH * MM), L.clip(), L.endPath());
         for (const q of w.c) if (q.b[2] > cx - s / 2 && q.b[0] < cx + s / 2 && q.b[3] > cy - vh / 2 && q.b[1] < cy + vh / 2) g.p.drawSvgPath(q.d, { x: g.X(ox), y: g.Y(oy), scale: k * MM, color: cm([0, .02, .08, .02]), borderColor: cm([.1, .06, .02, .22]), borderWidth: .35 / (k * MM) });

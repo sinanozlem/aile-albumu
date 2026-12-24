@@ -7,7 +7,7 @@ window.Harita = (() => {
 
   // ---- Dosyadan okuma. Dönüş: {date, lat, lon}, bulunmayan alan yoktur.
   const pad = n => String(n).padStart(2, "0");
-  const geo = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (Math.abs(lat) > .01 || Math.abs(lon) > .01) ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : {};
+  const geo = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (Math.abs(lat) > .01 || Math.abs(lon) > .01) ? { lat, lon } : {};
   function tiff(v, t) { // t: TIFF başlığının yeri
     const le = v.getUint16(t) === 0x4949, u2 = i => v.getUint16(i, le), u4 = i => v.getUint32(i, le), out = {};
     const ifd = at => { const m = new Map; if (!at) return m; const n = u2(t + at); for (let i = 0; i < n && i < 200; i++) { const e = t + at + 2 + i * 12; m.set(u2(e), e) } return m };
@@ -36,30 +36,42 @@ window.Harita = (() => {
   }
   const read = async f => { try { return await (f.type.startsWith("video/") ? video(f) : image(f)) } catch { return {} } };
 
-  // ---- Yer adları
-  let names; const country = c => ({ US: "ABD" })[c] || (names ??= new Intl.DisplayNames(["tr"], { type: "region" })).of(c) || c;
-  const fold = s => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const label = p => p.cc === "TR" ? p.n === p.il ? p.n : p.n + ", " + p.il : p.n + ", " + country(p.cc);
-  const places = once(async () => {
-    const out = []; let il = [], cc = "";
-    for (const l of (await get("yerler.txt", "text")).split("\n")) { if (l[0] === "#") il = l.slice(1).split(";"); else if (l[0] === ">") cc = l.slice(1); else if (l) { const a = l.split(";"); out.push({ n: a[0], lat: a[1] / 100, lon: a[2] / 100, r: +a[3], cc, il: il[a[4]] || "" }) } } return out;
+  // ---- Yer adları. Etiket büyükten küçüğe: "İzmir, Seferihisar, Gödence", "Amerika Birleşik Devletleri, New York, Queens"
+  let names; const country = c => (names ??= new Intl.DisplayNames(["tr"], { type: "region" })).of(c) || c;
+  const MORE = { "ı": "i", "ß": "ss", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "æ": "ae", "œ": "oe", "ə": "e", "ǝ": "e", "ħ": "h", "ʻ": "", "ʼ": "", "’": "", "'": "" };
+  const fold = s => s.toLocaleLowerCase("tr").replace(/[ıßøłđðþæœəǝħʻʼ’']/g, c => MORE[c]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const join = a => a.filter((x, i) => x && x !== a[i - 1]).join(", ");
+  const label = p => join(p.cc === "TR" ? [p.il, p.ilce, p.t ? p.n : ""] : [country(p.cc), p.reg, p.n]);
+  // Türkiye: il, ilçe, mahalle ve köy. t: 0 il, 1 ilçe, 2 mahalle veya köy; r: aramada sıra; m: yarıçap (km)
+  const turkey = once(async () => {
+    const out = []; let il = "", ilce = "";
+    for (const l of (await get("turkiye.txt", "text")).split("\n")) { if (!l) continue; const a = l.split(";"), t = l[0] === "#" ? 0 : l[0] === ">" ? 1 : 2, n = t < 2 ? a[0].slice(1) : a[0]; if (!t) { il = n; ilce = "" } if (t === 1) ilce = n; out.push({ n, lat: a[1] / 1000, lon: a[2] / 1000, m: (a[3] || 0) / 10, alt: a[4] || "", cc: "TR", il, ilce, t, r: [9, 7, 1][t] }) } return out;
   });
-  const near = async (lat, lon) => { // büyük şehirler yurt dışında biraz öne alınır: Trastevere değil Roma
-    const c = Math.cos(lat * Math.PI / 180); let b = null, bs = 1e9, bd = 0;
-    for (const p of await places()) { const y = (p.lat - lat) * 111; if (y > 150 || y < -150) continue; const x = ((p.lon - lon + 540) % 360 - 180) * 111 * c, d = Math.hypot(x, y), s = d / (p.cc === "TR" ? 1 + p.r * .12 : 1.6 ** p.r); if (d < 150 && s < bs) { bs = s; b = p; bd = d } }
-    return b && { ...b, label: label(b), km: bd };
+  const abroad = f => once(async () => { const out = []; let cc = "", reg = ""; for (const l of (await get(f, "text")).split("\n")) { if (l[0] === ">") cc = l.slice(1); else if (l[0] === "@") reg = l.slice(1); else if (l) { const a = l.split(";"); out.push({ n: a[0], lat: a[1] / 100, lon: a[2] / 100, r: Math.abs(a[3]), semt: a[3] < 0, alt: a[4] || "", cc, reg, t: 2 }) } } return out });
+  const big = abroad("yerler.txt"), small = abroad("kucuk.txt");
+  // Noktanın ülkesi: harita çiziminden okunur, sınır yakınında komşu ülkenin köyü seçilmesin
+  let hit; const land = async (lat, lon) => { const w = await world(), [x, y] = xy(w, lat, lon); hit ??= document.createElement("canvas").getContext("2d"); return w.c.find(c => c.cc && x >= c.b[0] && x <= c.b[2] && y >= c.b[1] && y <= c.b[3] && hit.isPointInPath(c.path ??= new Path2D(c.d), x, y, "evenodd"))?.cc || "" };
+  const best = (l, lat, lon, max, score) => { const c = Math.cos(lat * Math.PI / 180); let b = null, bs = 1e9, bd = 0; for (const p of l) { const y = (p.lat - lat) * 111; if (y > max || y < -max) continue; const d = Math.hypot(((p.lon - lon + 540) % 360 - 180) * 111 * c, y), s = d <= max ? score(p, d) : 1e9; if (s < bs) { bs = s; b = p; bd = d } } return b && { ...b, km: bd, label: label(b) } };
+  const near = async (lat, lon) => {
+    const cc = await land(lat, lon).catch(() => ""), tr = cc === "TR" || !cc ? best(await turkey(), lat, lon, 25, (p, d) => p.t < 2 ? 1e9 : d / Math.max(.4, p.m)) : null; if (cc === "TR" && tr) return tr;
+    const l = [...await big(), ...await small()], f = best(cc ? l.filter(p => p.cc === cc) : l, lat, lon, 150, (p, d) => p.semt ? 1e9 : d / 1.6 ** p.r); // büyük şehirler biraz öne alınır
+    return tr && (!f || tr.km < f.km) ? tr : f;
   };
-  const search = async q => {
-    q = fold(q); if (q.length < 2) return []; const best = new Map;
-    for (const p of await places()) { p.f ??= fold(p.n); if (!(p.f.startsWith(q) || q.startsWith(p.f + " ") && fold(label(p)).startsWith(q))) continue; const s = (p.f === q ? 20 : 0) + (p.cc === "TR" ? 4 : 0) + p.r, l = label(p), o = best.get(l); if (!o || o.s < s) best.set(l, { label: l, lat: p.lat, lon: p.lon, s }) }
-    return [...best.values()].sort((a, b) => b.s - a.s).slice(0, 6);
+  // Arama: sıra ve harf önemsiz ("gödence izmir", "Godence", "queens new york"). exact: yazılan, yerin tam adıdır; eski adlar geride kalır
+  const search = async t => { const q = fold(t), r = await find(q), u = q.replace(/([aou])e/g, "$1"); return r.length || u === q ? r : find(u) }; // muenchen da olur
+  const find = async q => {
+    if (q.length < 2) return []; const w = q.split(" "), key = [...w].sort().join(" ");
+    const run = l => { const m = new Map; for (const p of l) { p.f ??= [p.n, ...(p.alt ? p.alt.split("|") : [])].map(fold); if (!p.f.some(n => n.startsWith(q) || w.some(t => n.startsWith(t)))) continue; const full = p.f.some(n => n === q), lb = label(p), fl = fold(lb); let e = full || fl.split(" ").sort().join(" ") === key; if (!e && !p.f.some(n => n.startsWith(q))) { const ws = [...fl.split(" "), ...p.f.flatMap(n => n.split(" "))]; if (!w.every(t => ws.some(x => x.startsWith(t)))) continue; e = p.f.some(n => n.split(" ").every(x => w.includes(x))) } const s = (e ? p.f.length > 1 && !fl.split(" ").sort().join(" ").includes(key) && p.f[0] !== q && p.f.includes(q) ? p.cc === "TR" ? 8 : 17 : 20 : 0) + (p.cc === "TR" ? 4 : 0) + p.r - (p.semt ? 3 : 0), o = m.get(lb); if (!o || o.s < s) m.set(lb, { label: lb, lat: p.lat, lon: p.lon, s, exact: e }) } return [...m.values()] };
+    const [a, b] = await Promise.all([turkey(), big()]); let r = [...run(a), ...run(b)]; if (q.length > 3 && !r.some(x => x.exact)) r = r.concat(run(await small().catch(() => []))); return r.sort((x, y) => y.s - x.s || x.label.localeCompare(y.label, "tr")).slice(0, 8);
   };
+  // Eski etiketleri ("Göreme, Nevşehir", "Roma, İtalya") yeni sıraya çevirir; elle yazılmış özel adlara dokunmaz
+  const renew = async p => { const a = (p.place || "").split(", "); if (p.lat == null || a.length !== 2) return ""; const n = await near(p.lat, p.lon).catch(() => null); if (!n) return ""; if (n.cc === "TR" ? a[1] !== n.il : a[1] !== country(n.cc) && !(n.cc === "US" && a[1] === "ABD")) return ""; const h = (await search(a.join(" "))).find(x => x.exact && Math.hypot(x.lat - p.lat, x.lon - p.lon) < .5); return h ? h.label : n.label };
 
   // ---- Dünya haritası
   const world = once(async () => { const w = await get("dunya.json", "json"); w.c = w.c.map(([cc, d]) => { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, x = 0, y = 0; for (const s of d.split("z")) { if (!s) continue; const n = s.match(/-?\d+/g).map(Number); x = n[0]; y = n[1]; for (let i = 2; ; i += 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (i >= n.length) break; x += n[i]; y += n[i + 1] } } return { cc, d, b: [x0, y0, x1, y1] } }); return w });
   const xy = (w, lat, lon) => { lat = Math.max(-58, Math.min(84, lat)); return [(lon + 180) / 360 * w.w, (2.3034 - 1.25 * Math.log(Math.tan(Math.PI / 4 + .4 * lat * Math.PI / 180))) * w.w / 2 / Math.PI] };
   // Aynı adlı veya birbirine çok yakın fotoğraflar tek yer sayılır
-  const group = (w, photos) => { const m = new Map; for (const p of photos) { if (p.lat == null) continue; const k = p.place || p.lat.toFixed(1) + "," + p.lon.toFixed(1); m.has(k) ? m.get(k).l.push(p) : m.set(k, { k, name: p.place || "Adsız yer", l: [p] }) } for (const g of m.values()) { g.lat = g.l.reduce((s, p) => s + p.lat, 0) / g.l.length; g.lon = g.l.reduce((s, p) => s + p.lon, 0) / g.l.length;[g.x, g.y] = xy(w, g.lat, g.lon) } return [...m.values()] };
+  const group = (w, photos, depth = 9) => { const m = new Map; for (const p of photos) { if (p.lat == null) continue; const nm = (p.place || "").split(", ").slice(0, depth).join(", "), k = nm || p.lat.toFixed(1) + "," + p.lon.toFixed(1); m.has(k) ? m.get(k).l.push(p) : m.set(k, { k, name: nm || "Adsız yer", l: [p] }) } for (const g of m.values()) { g.lat = g.l.reduce((s, p) => s + p.lat, 0) / g.l.length; g.lon = g.l.reduce((s, p) => s + p.lon, 0) / g.l.length;[g.x, g.y] = xy(w, g.lat, g.lon) } return [...m.values()] };
   // Noktaları saran çerçeve; tek yer varsa çevresi de görünsün
   const frame = (w, pts, r, min = 700) => { if (!pts.length) return [w.w / 2, w.h / 2, w.w]; const a = pts.map(p => p.x), b = pts.map(p => p.y), x0 = Math.min(...a), x1 = Math.max(...a), y0 = Math.min(...b), y1 = Math.max(...b); return [(x0 + x1) / 2, (y0 + y1) / 2, Math.min(w.w, Math.max(min, (x1 - x0) * 1.35, (y1 - y0) * 1.45 * r))] };
 
@@ -95,5 +107,5 @@ window.Harita = (() => {
     new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a && (a !== W || b !== H)) { W = a; H = b; draw() } }).observe(el);
     matchMedia("(prefers-color-scheme:dark)").addEventListener("change", draw); el.view = v; return pts;
   }
-  return { read, near, search, fold, country, world, group, frame, mount };
+  return { read, near, search, renew, fold, country, world, group, frame, mount };
 })();
