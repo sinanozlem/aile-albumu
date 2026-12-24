@@ -82,7 +82,7 @@ const kv=store("kv"),local=store("media");
 const KEYS={gdrive:"759474918701-ar191qfpvfheq2qukbt15m7651gjocvj.apps.googleusercontent.com",dropbox:"caim556wq2au214"};
 const PROVIDERS=[["local","Yalnızca bu cihaz","Fotoğraflar bu telefonda veya bilgisayarda kalır. Uzaktaki aile canlı göremez, hazırladığınız albümü dosya olarak gönderirsiniz.",1],["gdrive","Google Drive","",!!KEYS.gdrive],["dropbox","Dropbox","",!!KEYS.dropbox],["onedrive","OneDrive","",0],["pcloud","pCloud","",0],["box","Box","",0],["yandex","Yandex Disk","",0],["nextcloud","Nextcloud","",0]];
 // Aile paylaşımı sunucusu (sunucu/worker.js). Boşsa paylaşım ekranda "hazırlanıyor" görünür.
-const API="";
+const API="https://aile-albumu.sinanozlem.workers.dev";
 let cur=null,own=null,joined=[],C=[],mems=[],seen=0;
 const api=async(m,p,b)=>{const k=cur?.key||S.fam?.key,q=await fetch(API+"/"+p,{method:m,headers:{...(k?{Authorization:"Bearer "+k}:{}),...(b&&!(b instanceof Blob)?{"Content-Type":"application/json"}:{})},body:b&&!(b instanceof Blob)?JSON.stringify(b):b});if(q.ok)return p.startsWith("media/")&&m==="GET"?q.blob():q.json();const e=new Error("sunucu");e.status=q.status;e.api=(await q.json().catch(()=>({}))).error||"hata";throw e};
 const call=async(u,o,okay=[])=>{const q=await fetch(u,o);if(q.ok||okay.includes(q.status))return q;const e=new Error("bulut "+q.status);e.status=q.status;if(q.status===401)e.auth=true;throw e},authErr=()=>Object.assign(new Error("oturum"),{auth:true}),here=()=>location.origin+location.pathname;
