@@ -63,6 +63,27 @@ window.Kitap = (() => {
     const fit = (r, w, h) => r > w / h ? [w, w / r] : [h * r, h];
     const nap = () => new Promise(r => setTimeout(r));
 
+    // ---- Kapaktaki dönence ve fotoğraf dairesi
+    const front = async (k, q, x0) => {
+      const ink = cm(th.ink), cx = x0 + 105, [a, b] = TOY[S.theme] || TOY.sari; q.line(cx, -B, cx, 40, 1.6, ink); q.p.drawSvgPath("M-58 0Q0-23 58 0", { x: q.X(cx), y: q.Y(27), scale: MM, borderColor: ink, borderWidth: 1.6 / MM }); q.line(cx - 58, 27, cx - 58, 50, 1.6, ink); q.line(cx + 58, 27, cx + 58, 58, 1.6, ink); q.svg(a[0], cx - 58, 62, .42, color(a[1])); q.svg(b[0], cx + 58, 70, .4, color(b[1]));
+      const cy = 82, r = 38; q.p.drawCircle({ x: q.X(cx), y: q.Y(cy), size: (r + 3) * MM, color: WH });
+      if (opt.cover) { const m = r * MM, X = q.X(cx), Y = q.Y(cy), z = .5523 * m, R = await ratioOf(opt.cover.id), w = 2 * r * opt.cover.z * Math.max(1, R), h = 2 * r * opt.cover.z * Math.max(1, 1 / R), lx = Math.min(cx - r, Math.max(cx + r - w, cx - w * opt.cover.x)), ty = Math.min(cy - r, Math.max(cy + r - h, cy - h * opt.cover.y)); q.p.pushOperators(L.pushGraphicsState(), L.moveTo(X + m, Y), L.appendBezierCurve(X + m, Y + z, X + z, Y + m, X, Y + m), L.appendBezierCurve(X - z, Y + m, X - m, Y + z, X - m, Y), L.appendBezierCurve(X - m, Y - z, X - z, Y - m, X, Y - m), L.appendBezierCurve(X + z, Y - m, X + m, Y - z, X + m, Y), L.closePath(), L.clip(), L.endPath()); q.img(await pic(k, opt.cover.id, w), lx, ty, w, h); q.p.pushOperators(L.popGraphicsState()) } else q.p.drawCircle({ x: q.X(cx), y: q.Y(cy), size: r * MM, color: cm(th.act) });
+      let z = 44; while (z > 20 && wrap(k.f.b, opt.title, z, 176).length > 1) z -= 2; const ls = wrap(k.f.b, opt.title, z, 176).slice(0, 3); const e = q.lines(ls, x0 + 17, 146, z, z * .42, k.f.b, ink, "c", 176); if (opt.to) q.lines(wrap(k.f.i, opt.to + " için", 16, 160).slice(0, 2), x0 + 25, Math.max(e + 2, 164), 16, 8, k.f.i, ink, "c", 160)
+    };
+    // ---- Duvar takvimi: A4 yatay, kapak ve 12 ay. Üst 12 mm tel cilt için boş
+    if (o.cal) {
+      const c = await mk(), F = c.f, H = 297, { start, ids, marks } = o.cal, pages = [], q0 = page(c, H); q0.fill(cm(th.bg)); await front(c, q0, 43.5); pages.push(q0);
+      const DAY = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], x0 = 162, cw = 123 / 7, LG = L.cmyk(0, 0, 0, .22);
+      for (let m = 0; m < 12; m++) {
+        o.step(`Takvim hazırlanıyor: ${m + 1} / 12`); await nap(); const g = page(c, H), y = start[0] + Math.floor((start[1] + m) / 12), mo = (start[1] + m) % 12, p = S.photos.find(x => x.id === ids[m]); pages.push(g);
+        g.rect(-B, -B, 150 + B, W + 2 * B, cm(th.bg)); if (p) { const r = await ratioOf(p.id), [w, h] = fit(r, 122, 150), t = wrap(F.r, p.text, 11, 122).slice(0, 2), s = [p.place, T.fmt(p.date)].filter(Boolean).join(", "), all = h + (p.text ? t.length * 5.4 : 0) + 10, py = Math.max(16, (W - all) / 2), px = 14 + (122 - w) / 2; g.rect(px - 3, py - 3, w + 6, h + 6, WH); g.img(await pic(c, p.id, w), px, py, w, h); let e = py + h + 11; if (p.text) e = g.lines(t, 14, e, 11, 5.4, F.r, cm(th.ink), "c", 122); if (s) g.lines(wrap(F.i, s, 9, 122).slice(0, 2), 14, e, 9, 4.5, F.i, cm(th.ink), "c", 122) }
+        const name = new Date(y, mo, 1).toLocaleDateString("tr-TR", { month: "long" }); g.text(name, x0, 34, 40, F.b, cm(th.act)); g.text(String(y), x0 + 123, 34, 20, F.b, cm(th.ink), "r"); DAY.forEach((d, i) => g.text(d, x0 + i * cw + 1, 47, 9.5, F.b, i > 4 ? cm(RED) : cm(th.ink)));
+        const first = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(), rows = Math.ceil((first + n) / 7), rh = 150 / rows, z = rows > 5 ? 6.8 : 7.6, lh = z * .4;
+        for (let d = 1; d <= n; d++) { const i = first + d - 1, cx = x0 + (i % 7) * cw, cy = 50 + Math.floor(i / 7) * rh, k = `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, ev = marks.filter(e => e.d === k), red = i % 7 === 6 || i % 7 === 5 || ev.some(e => e.off); if (ev.some(e => !e.off)) g.rect(cx, cy, cw - 1.2, rh - 1.2, cm(th.bg)); g.line(cx, cy, cx + cw - 1.2, cy, .5, LG); g.text(String(d), cx + 1, cy + 6.6, 15, F.b, red ? cm(RED) : cm(th.ink)); const l = ev.flatMap(e => wrap(F.r, e.t, z, cw - 2.2)), room = Math.floor((rh - 9) / lh); g.lines(l.slice(0, room), cx + 1, cy + 10.4, z, lh, F.r, cm(th.ink)) }
+      }
+      pages.forEach(g => wm(c, g)); return { inner: await c.d.save(), pages: 13, low }
+    }
+
     // ---- İç sayfalar
     const c = await mk(), F = c.f, pages = []; let g, y = 0, sec = null; const toc = [];
     const left = () => pages.length % 2 ? 20 : 14, TW = W - 34, BOT = 188; // tek sayfa sağda: cilt payı solda
@@ -126,12 +147,6 @@ window.Kitap = (() => {
     pages.forEach((q, i) => { if (q.num) q.text(String(i + 1), i % 2 ? 14 : 196, 201, 9, F.r, GR, i % 2 ? "l" : "r"); wm(c, q) });
 
     // ---- Kapak
-    const front = async (k, q, x0) => {
-      const ink = cm(th.ink), cx = x0 + 105, [a, b] = TOY[S.theme] || TOY.sari; q.line(cx, -B, cx, 40, 1.6, ink); q.p.drawSvgPath("M-58 0Q0-23 58 0", { x: q.X(cx), y: q.Y(27), scale: MM, borderColor: ink, borderWidth: 1.6 / MM }); q.line(cx - 58, 27, cx - 58, 50, 1.6, ink); q.line(cx + 58, 27, cx + 58, 58, 1.6, ink); q.svg(a[0], cx - 58, 62, .42, color(a[1])); q.svg(b[0], cx + 58, 70, .4, color(b[1]));
-      const cy = 82, r = 38; q.p.drawCircle({ x: q.X(cx), y: q.Y(cy), size: (r + 3) * MM, color: WH });
-      if (opt.cover) { const m = r * MM, X = q.X(cx), Y = q.Y(cy), z = .5523 * m, R = await ratioOf(opt.cover.id), w = 2 * r * opt.cover.z * Math.max(1, R), h = 2 * r * opt.cover.z * Math.max(1, 1 / R), lx = Math.min(cx - r, Math.max(cx + r - w, cx - w * opt.cover.x)), ty = Math.min(cy - r, Math.max(cy + r - h, cy - h * opt.cover.y)); q.p.pushOperators(L.pushGraphicsState(), L.moveTo(X + m, Y), L.appendBezierCurve(X + m, Y + z, X + z, Y + m, X, Y + m), L.appendBezierCurve(X - z, Y + m, X - m, Y + z, X - m, Y), L.appendBezierCurve(X - m, Y - z, X - z, Y - m, X, Y - m), L.appendBezierCurve(X + z, Y - m, X + m, Y - z, X + m, Y), L.closePath(), L.clip(), L.endPath()); q.img(await pic(k, opt.cover.id, w), lx, ty, w, h); q.p.pushOperators(L.popGraphicsState()) } else q.p.drawCircle({ x: q.X(cx), y: q.Y(cy), size: r * MM, color: cm(th.act) });
-      let z = 44; while (z > 20 && wrap(k.f.b, opt.title, z, 176).length > 1) z -= 2; const ls = wrap(k.f.b, opt.title, z, 176).slice(0, 3); const e = q.lines(ls, x0 + 17, 146, z, z * .42, k.f.b, ink, "c", 176); if (opt.to) q.lines(wrap(k.f.i, opt.to + " için", 16, 160).slice(0, 2), x0 + 25, Math.max(e + 2, 164), 16, 8, k.f.i, ink, "c", 160)
-    };
     const back = (k, q) => { const [a, b] = TOY[S.theme] || TOY.sari; q.svg(a[0], 94, 100, .34, color(a[1])); q.svg(b[0], 118, 103, .3, color(b[1])) };
     const n = pages.length, res = { pages: n, low: 0, spine: 0 };
     if (o.one) { // tek dosya: ön kapak + iç sayfalar + arka kapak
