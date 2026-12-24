@@ -2,7 +2,8 @@
 // Fotoğraf yerleri: dosyadan tarih ve konum okuma, yer adı bulma, dünya haritası.
 // Hiçbir konum dışarıya sorulmaz: yer adları ve harita bu klasördeki dosyalardan gelir.
 window.Harita = (() => {
-  const get = (n, t) => fetch("harita/" + n).then(r => { if (!r.ok) throw new Error("harita"); return r[t]() });
+  const ver = new URL(document.currentScript?.src || location.href).search; // sayfayla aynı sürüm
+  const get = (n, t) => fetch("harita/" + n + ver).then(r => { if (!r.ok) throw new Error("harita"); return r[t]() });
   const once = f => { let p; return () => p ??= f().catch(e => { p = null; throw e }) };
 
   // ---- Dosyadan okuma. Dönüş: {date, lat, lon}, bulunmayan alan yoktur.

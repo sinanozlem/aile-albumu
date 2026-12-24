@@ -156,5 +156,5 @@ window.Kitap = (() => {
     }
     res.low = low; return res
   }
-  return { build }
+  return { build, cal: true }
 })();
